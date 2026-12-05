@@ -67,4 +67,6 @@ try{
   stage='overflow';
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)<=1);
   console.log('V51_UI_CHECK_OK');
-}catch(error){console.error('V51_UI_CHECK_FAILED_STAGE='+stage);console.error(error.stack||error);try{await shot(`v51-failure-${stage}`)}catch{}throw error;}finally{await browser.close();}
+}catch(error){console.error('V51_UI_CHECK_FAILED_STAGE='+stage);
+ try{console.log('PREVIEW_DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>({v50:document.documentElement.dataset.v50UiVerified,v51:document.documentElement.dataset.v51Verified,finalLoaded:!!window.PMK_MANAGER_UI_V50_FINAL,v51Loaded:!!window.PMK_MANAGER_UI_V51,grids:document.querySelectorAll('.v50-automation-grid').length,buttons:document.querySelectorAll('.v50-final-automation-button').length,tools:document.querySelectorAll('#v51Tools').length,cards:[...document.querySelectorAll('.rug-card')].map(c=>({v50:c.querySelectorAll('.v50-final-service').length,v51:c.querySelectorAll('.v51-service').length})),scripts:[...document.scripts].filter(s=>s.src).map(s=>new URL(s.src).pathname)}))));}catch{}
+console.error(error.stack||error);try{await shot(`v51-failure-${stage}`)}catch{}throw error;}finally{await browser.close();}
