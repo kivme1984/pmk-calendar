@@ -49,14 +49,14 @@ assert.equal(await serviceButtons.first().locator('input').isChecked(), true, '�
 await serviceButtons.first().click();
 assert.equal(await serviceButtons.first().locator('input').isChecked(), false, 'Услуга должна выключаться повторным нажатием');
 
-await page.locator('.v50-editor-done').click();
+await page.locator('.v50-editor-open .v50-editor-done').click();
 await page.waitForFunction(() => !document.body.classList.contains('v50-modal-active'));
 
 for (const type of ['client', 'date', 'cost', 'preview']) {
   await page.locator(`[data-v50-open="${type}"]`).first().click();
   await page.waitForSelector('.v50-editor-open');
   assert.equal(await page.locator('.v50-editor-open').count(), 1, `Должна открываться вкладка ${type}`);
-  await page.locator('.v50-editor-done').click();
+  await page.locator('.v50-editor-open .v50-editor-done').click();
   await page.waitForFunction(() => !document.body.classList.contains('v50-modal-active'));
 }
 

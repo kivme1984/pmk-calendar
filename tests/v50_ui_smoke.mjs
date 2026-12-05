@@ -41,12 +41,12 @@ try {
   assert.equal(await services.first().locator('input').isChecked(), false);
 
   stage = 'editors';
-  await page.locator('.v50-editor-done').click();
+  await page.locator('.v50-editor-open .v50-editor-done').click();
   for (const type of ['client', 'date', 'cost', 'preview']) {
     await page.locator(`[data-v50-open="${type}"]`).first().click();
     await page.waitForSelector('.v50-editor-open');
     assert.equal(await page.locator('.v50-editor-open').count(), 1);
-    await page.locator('.v50-editor-done').click();
+    await page.locator('.v50-editor-open .v50-editor-done').click();
   }
 
   stage = 'draft';
