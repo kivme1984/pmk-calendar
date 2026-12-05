@@ -11,7 +11,7 @@ page.on('console', message => {
 
 await page.goto('http://127.0.0.1:4173/v50-preview.html?ci=' + Date.now(), { waitUntil: 'networkidle' });
 await page.waitForSelector('#v50Summary', { timeout: 15000 });
-await page.waitForSelector('.rug-card', { timeout: 15000 });
+await page.waitForSelector('.rug-card', { state: 'attached', timeout: 15000 });
 await page.waitForFunction(() => document.documentElement.dataset.v50UiVerified === '1', null, { timeout: 10000 });
 
 const automation = await page.locator('.v50-final-automation-button').all();

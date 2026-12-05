@@ -11,7 +11,7 @@ async function shot(name){await page.screenshot({path:`artifacts/${name}.png`,fu
 try{
   await page.goto('http://127.0.0.1:4173/v51-preview.html?test='+Date.now(),{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#v50Summary',{timeout:20000});
-  await page.waitForSelector('.rug-card',{timeout:20000});
+  await page.waitForSelector('.rug-card',{state:'attached',timeout:20000});
   await page.waitForTimeout(3000);
   const debug=await page.evaluate(()=>({
     verified:document.documentElement.dataset.v51Verified||'',

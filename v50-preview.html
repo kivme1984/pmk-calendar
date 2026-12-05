@@ -43,10 +43,12 @@ h1{margin:0 0 12px;font-size:24px}p{margin:0;color:#ccc;line-height:1.5}.error{m
       './manager-ui-v50-preview.js?v=54','./manager-ui-v50-refinements.js?v=54','./manager-ui-v50-final.js?v=54','./v50-preview-entry.js?v=50'
     ].map(src=>`<script src="${src}" defer><\/script>`).join('\n');
 
-    html=html.replace(/<link rel="manifest"[^>]*>/i,'');
-    html=html.replace(/<link rel="stylesheet"[^>]*styles\.css[^>]*>/i,css);
-    html=html.replace(/<script\s+src="app\.js[^>]*><\/script>/i,
-      `<script>window.PMK_V50_PREVIEW=true;if('serviceWorker' in navigator){try{navigator.serviceWorker.register=()=>Promise.resolve({});}catch{}}<\/script>\n${scripts}`);
+    // Keep historical preview assets separate from later production plugins.
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    parsed.querySelectorAll('script, link[rel="stylesheet"], style').forEach(node => node.remove());
+    html = '<!doctype html>\n' + parsed.documentElement.outerHTML;
+    html = html.replace('</head>', css + '</head>');
+    html = html.replace('</body>', `<script>window.PMK_V50_PREVIEW=true;if('serviceWorker' in navigator){try{navigator.serviceWorker.register=()=>Promise.resolve({});}catch{}}<\/script>\n${scripts}</body>`);
     html=html.replace(/<title>[^<]*<\/title>/i,'<title>ПМК Календарь — тест v50<\/title>');
 
     document.open();

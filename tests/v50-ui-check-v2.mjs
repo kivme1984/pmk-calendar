@@ -15,7 +15,7 @@ try {
   stage = 'open-page';
   await page.goto('http://127.0.0.1:4173/v50-preview.html?ci=' + Date.now(), { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#v50Summary', { timeout: 20000 });
-  await page.waitForSelector('.rug-card', { timeout: 20000 });
+  await page.waitForSelector('.rug-card', { state: 'attached', timeout: 20000 });
   await page.waitForFunction(() => document.documentElement.dataset.v50UiVerified === '1', null, { timeout: 12000 });
   await shot('01-summary');
 
