@@ -11,7 +11,7 @@ async function shot(name){await page.screenshot({path:`artifacts/${name}.png`,fu
 try{
   await page.goto('http://127.0.0.1:4173/v51-preview.html?test='+Date.now(),{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#v50Summary',{timeout:20000});
-  await page.waitForSelector('.rug-card',{timeout:20000});
+  await page.waitForSelector('.rug-card',{state:'attached',timeout:20000});
   await page.waitForTimeout(3000);
   const debug=await page.evaluate(()=>({
     verified:document.documentElement.dataset.v51Verified||'',
@@ -45,7 +45,7 @@ try{
     await tools.locator(`[data-v51-action="${action}"]`).click();
     await page.waitForSelector('.v50-editor-open');
     assert.equal(await page.locator('.v50-editor-open').count(),1);
-    await page.locator('.v50-editor-done').click();
+    await page.locator('.v50-editor-open .v50-editor-done').click();
     await page.waitForFunction(()=>!document.body.classList.contains('v50-modal-active'));
     if(!await tools.evaluate(node=>node.classList.contains('is-open')))await tools.locator('.v51-tools-toggle').click();
   }
@@ -62,10 +62,10 @@ try{
   assert.ok(serviceBoxes.every(box=>box.x>=0&&box.right<=390&&box.h>=50));
   for(let i=0;i<6;i+=1){const service=services.nth(i);await service.click();assert.equal(await service.locator('input').isChecked(),true);await service.click();assert.equal(await service.locator('input').isChecked(),false);}
   await shot('v51-03-rugs');
-  await page.locator('.v50-editor-done').click();
+  await page.locator('.v50-editor-open .v50-editor-done').click();
 
   stage='all-editors';
-  for(const type of ['client','date','rugs','cost','preview']){await page.locator(`[data-v50-open="${type}"]`).first().click();await page.waitForSelector('.v50-editor-open');assert.equal(await page.locator('.v50-editor-open').count(),1);await page.locator('.v50-editor-done').click();await page.waitForFunction(()=>!document.body.classList.contains('v50-modal-active'));}
+  for(const type of ['client','date','rugs','cost','preview']){await page.locator(`[data-v50-open="${type}"]`).first().click();await page.waitForSelector('.v50-editor-open');assert.equal(await page.locator('.v50-editor-open').count(),1);await page.locator('.v50-editor-open .v50-editor-done').click();await page.waitForFunction(()=>!document.body.classList.contains('v50-modal-active'));}
 
   stage='draft';
   await page.evaluate(()=>localStorage.setItem('pmk-form-autodraft-v1',JSON.stringify({savedAt:Date.now(),data:{customerName:'Тестовый клиент',phone:'+79000000000',rugs:[]}})));

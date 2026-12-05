@@ -11,7 +11,7 @@ page.on('console', message => {
 
 await page.goto('http://127.0.0.1:4173/v50-preview.html?ci=' + Date.now(), { waitUntil: 'networkidle' });
 await page.waitForSelector('#v50Summary', { timeout: 15000 });
-await page.waitForSelector('.rug-card', { timeout: 15000 });
+await page.waitForSelector('.rug-card', { state: 'attached', timeout: 15000 });
 await page.waitForFunction(() => document.documentElement.dataset.v50UiVerified === '1', null, { timeout: 10000 });
 
 const automation = await page.locator('.v50-final-automation-button').all();
@@ -49,14 +49,14 @@ assert.equal(await serviceButtons.first().locator('input').isChecked(), true, '�
 await serviceButtons.first().click();
 assert.equal(await serviceButtons.first().locator('input').isChecked(), false, 'Услуга должна выключаться повторным нажатием');
 
-await page.locator('.v50-editor-done').click();
+await page.locator('.v50-editor-open .v50-editor-done').click();
 await page.waitForFunction(() => !document.body.classList.contains('v50-modal-active'));
 
 for (const type of ['client', 'date', 'cost', 'preview']) {
   await page.locator(`[data-v50-open="${type}"]`).first().click();
   await page.waitForSelector('.v50-editor-open');
   assert.equal(await page.locator('.v50-editor-open').count(), 1, `Должна открываться вкладка ${type}`);
-  await page.locator('.v50-editor-done').click();
+  await page.locator('.v50-editor-open .v50-editor-done').click();
   await page.waitForFunction(() => !document.body.classList.contains('v50-modal-active'));
 }
 

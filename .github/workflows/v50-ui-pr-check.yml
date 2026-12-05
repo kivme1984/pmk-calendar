@@ -6,10 +6,13 @@ on:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -21,7 +24,7 @@ jobs:
       - name: Start local site
         run: |
           mkdir -p artifacts
-          python3 -m http.server 4173 > /tmp/pmk-http.log 2>&1 &
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/pmk-http.log 2>&1 &
           sleep 2
       - name: Run mobile UI verification
         run: node tests/v50-ui-check.mjs

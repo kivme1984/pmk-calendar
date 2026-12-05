@@ -15,7 +15,7 @@ try {
   stage = 'open-page';
   await page.goto('http://127.0.0.1:4173/v50-preview.html?ci=' + Date.now(), { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#v50Summary', { timeout: 20000 });
-  await page.waitForSelector('.rug-card', { timeout: 20000 });
+  await page.waitForSelector('.rug-card', { state: 'attached', timeout: 20000 });
   await page.waitForFunction(() => document.documentElement.dataset.v50UiVerified === '1', null, { timeout: 12000 });
   await shot('01-summary');
 
@@ -56,13 +56,13 @@ try {
   assert.equal(await services.first().locator('input').isChecked(), false);
 
   stage = 'all-editors';
-  await page.locator('.v50-editor-done').click();
+  await page.locator('.v50-editor-open .v50-editor-done').click();
   await page.waitForFunction(() => !document.body.classList.contains('v50-modal-active'));
   for (const type of ['client', 'date', 'cost', 'preview']) {
     await page.locator(`[data-v50-open="${type}"]`).first().click();
     await page.waitForSelector('.v50-editor-open');
     assert.equal(await page.locator('.v50-editor-open').count(), 1);
-    await page.locator('.v50-editor-done').click();
+    await page.locator('.v50-editor-open .v50-editor-done').click();
     await page.waitForFunction(() => !document.body.classList.contains('v50-modal-active'));
   }
 
@@ -83,6 +83,8 @@ try {
   console.log('V50_UI_CHECK_OK');
 } catch (error) {
   console.error(`V50_UI_CHECK_FAILED_STAGE=${stage}`);
+ try{console.log('PREVIEW_DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>({v50:document.documentElement.dataset.v50UiVerified,v51:document.documentElement.dataset.v51Verified,finalLoaded:!!window.PMK_MANAGER_UI_V50_FINAL,v51Loaded:!!window.PMK_MANAGER_UI_V51,grids:document.querySelectorAll('.v50-automation-grid').length,buttons:document.querySelectorAll('.v50-final-automation-button').length,tools:document.querySelectorAll('#v51Tools').length,cards:[...document.querySelectorAll('.rug-card')].map(c=>({v50:c.querySelectorAll('.v50-final-service').length,v51:c.querySelectorAll('.v51-service').length})),scripts:[...document.scripts].filter(s=>s.src).map(s=>new URL(s.src).pathname)}))));}catch{}
+
   console.error(error?.stack || error);
   try { await shot(`failure-${stage}`); } catch {}
   throw error;
