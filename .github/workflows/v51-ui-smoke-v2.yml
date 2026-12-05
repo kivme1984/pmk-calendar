@@ -6,10 +6,13 @@ on:
 
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -17,10 +20,14 @@ jobs:
         run: |
           npm init -y
           npm install playwright-core@1.53.0
+      - name: Prepare immutable legacy preview fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP/pmk-legacy-site"
+          git archive 3eda713f42f89255aa6ee3f022d7342086860f23 | tar -x -C "$RUNNER_TEMP/pmk-legacy-site"
       - name: Start site
         run: |
           mkdir -p artifacts
-          python3 -m http.server 4173 > /tmp/pmk-http.log 2>&1 &
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/pmk-legacy-site" > /tmp/pmk-http.log 2>&1 &
           sleep 2
       - name: Check v51 mobile UI
         run: node tests/v51_ui_smoke_v2.mjs
